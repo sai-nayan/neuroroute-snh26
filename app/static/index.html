@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeuroRoute · Adaptive AI Inference</title>
+  <style>
+    :root {
+      --bg: #06080f;
+      --surface: rgba(17, 22, 38, 0.78);
+      --surface-solid: #111626;
+      --surface-elevated: rgba(25, 32, 54, 0.85);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f3f6fc;
+      --muted: #8b97b8;
+      --emerald: #34d399;
+      --cyan: #38bdf8;
+      --indigo: #818cf8;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(900px 420px at 15% -5%, rgba(56, 189, 248, 0.12), transparent 60%),
+        radial-gradient(800px 400px at 85% 0%, rgba(129, 140, 248, 0.12), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 26px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--cyan), var(--indigo));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: #06080f;
+      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.25);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tag {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(129, 140, 248, 0.14);
+      color: #c7d2fe;
+      border: 1px solid rgba(129, 140, 248, 0.25);
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--amber);
+    }
+    .status-pill.live .dot {
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+    }
+    .status-pill.live { color: var(--emerald); border-color: rgba(52, 211, 153, 0.28); }
+    .status-pill.sim { color: var(--amber); border-color: rgba(251, 191, 36, 0.28); }
+
+    .key-input {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.78rem;
+      font-family: var(--mono);
+      width: 210px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .key-input:focus { border-color: var(--cyan); }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .section-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 700;
+      margin: 0 0 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Composer */
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .chip {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.79rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .chip:hover {
+      background: rgba(56, 189, 248, 0.1);
+      border-color: rgba(56, 189, 248, 0.4);
+      color: #fff;
+    }
+    .chip.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--cyan);
+      color: #fff;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 86px;
+      background: rgba(6, 8, 15, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 15px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.96rem;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    textarea:focus { border-color: var(--indigo); }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .toolbar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: rgba(6, 8, 15, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+    }
+    .segmented button {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .segmented button.active {
+      background: var(--surface-elevated);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    }
+
+    .attach-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 9px;
+      border: 1px dashed var(--border-strong);
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .attach-btn:hover { border-color: var(--cyan); color: var(--text); }
+    .attach-btn.attached { border-style: solid; border-color: var(--emerald); color: var(--emerald); }
+    .attach-btn input { display: none; }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.79rem;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+    .toggle-label input { accent-color: var(--indigo); }
+
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.28);
+      transition: transform 0.1s, opacity 0.15s;
+    }
+    .btn-primary:hover { opacity: 0.94; transform: translateY(-1px); }
+    .btn-primary:disabled { opacity: 0.55; cursor: wait; transform: none; }
+
+    .btn-secondary {
+      background: rgba(52, 211, 153, 0.1);
+      color: var(--emerald);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-secondary:hover { background: rgba(52, 211, 153, 0.18); }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 18px;
+    }
+    @media (max-width: 760px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .kpi-label { font-size: 0.74rem; color: var(--muted); font-weight: 500; }
+    .kpi-val {
+      font-family: var(--mono);
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-top: 4px;
+      letter-spacing: -0.02em;
+    }
+    .kpi-delta {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--emerald);
+    }
+    .kpi-delta.neutral { color: var(--cyan); }
+
+    /* Main Results Split */
+    .results-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    /* DAG */
+    .dag-flow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      gap: 10px;
+    }
+
+    .dag-node {
+      flex: 1 1 150px;
+      background: rgba(6, 8, 15, 0.55);
+      border: 1px solid var(--border);
+      border-top: 2px solid var(--indigo);
+      border-radius: 12px;
+      padding: 11px 13px;
+      min-width: 145px;
+    }
+    .dag-node[data-type="estimator"],
+    .dag-node[data-type="output"] { border-top-color: var(--emerald); }
+    .dag-node[data-type="rag"],
+    .dag-node[data-type="tool"],
+    .dag-node[data-type="audio"] { border-top-color: var(--cyan); }
+    .dag-node[data-type="verifier"],
+    .dag-node[data-type="confidence"] { border-top-color: #a78bfa; }
+    .dag-node.escalated {
+      border-color: rgba(251, 191, 36, 0.45);
+      border-top-color: var(--amber);
+      background: rgba(251, 191, 36, 0.06);
+    }
+
+    .dag-type {
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    .dag-name {
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin: 3px 0;
+    }
+    .dag-meta {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .dag-arrow {
+      display: flex;
+      align-items: center;
+      color: var(--muted);
+      font-size: 1rem;
+      opacity: 0.6;
+    }
+
+    /* Answer */
+    .answer-box {
+      background: rgba(6, 8, 15, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      font-size: 0.93rem;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      max-height: 340px;
+      overflow-y: auto;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    td.mono { font-family: var(--mono); font-size: 0.78rem; }
+    tr:last-child td { border-bottom: none; }
+
+    .hidden { display: none; }
+
+    .bench-banner {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: rgba(52, 211, 153, 0.08);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      margin-bottom: 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--emerald);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo-mark">NR</div>
+        <div>
+          <h1>NeuroRoute <span class="tag">SNH-AI-02</span></h1>
+          <p>Self-Optimizing AI Inference · Complexity Routing, RAG, Tools, Audio &amp; Vision on Groq</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <span id="modeBadge" class="status-pill sim">
+          <span class="dot"></span>
+          <span id="modeText">Checking status...</span>
+        </span>
+        <input id="apiKeyInput" class="key-input" type="password" placeholder="Override GROQ_API_KEY" />
+      </div>
+    </header>
+
+    <!-- Composer -->
+    <section class="card">
+      <div class="section-title">
+        <span>Query &amp; Adaptive Routing</span>
+        <span id="loadingText" style="color:var(--cyan);font-weight:600;text-transform:none;letter-spacing:0;"></span>
+      </div>
+
+      <div class="presets" id="presetButtons"></div>
+
+      <textarea id="queryInput" placeholder="Ask anything—simple lookups, SNH'26 policy questions, math/SQL audits, or attach image/audio...">Summarize the SNH'26 refund policy exceptions and prize pool.</textarea>
+
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <div class="segmented" id="budgetGroup" role="group" aria-label="Computational Budget">
+            <button type="button" data-budget="low_cost">Low Cost</button>
+            <button type="button" data-budget="balanced" class="active">Balanced</button>
+            <button type="button" data-budget="high_accuracy">High Accuracy</button>
+          </div>
+
+          <label class="attach-btn" id="imageLabel">
+            <span>+ Image</span>
+            <input id="imageInput" type="file" accept="image/*" />
+          </label>
+
+          <label class="attach-btn" id="audioLabel">
+            <span>+ Audio</span>
+            <input id="audioInput" type="file" accept="audio/*" />
+          </label>
+
+          <label class="toggle-label">
+            <input type="checkbox" id="compareBaseline" checked />
+            <span>Compare vs 120B</span>
+          </label>
+
+          <label class="toggle-label">
+            <input type="checkbox" id="forceEscalation" />
+            <span>Simulate Escalation</span>
+          </label>
+        </div>
+
+        <div class="toolbar-right">
+          <button type="button" class="btn-secondary" id="benchmarkBtn">Run 3-Scenario Benchmark</button>
+          <button type="button" class="btn-primary" id="runBtn">Route Query</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPI Strip -->
+    <section class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">End-to-End Latency</div>
+        <div class="kpi-val" id="mLatency">—</div>
+        <div class="kpi-delta" id="mLatencySave"></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Total Tokens</div>
+        <div class="kpi-val" id="mTokens">—</div>
+        <div class="kpi-delta" id="mTokensSave"></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Estimated Cost</div>
+        <div class="kpi-val" id="mCost">—</div>
+        <div class="kpi-delta" id="mCostSave"></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Confidence &amp; Tier</div>
+        <div class="kpi-val" id="mConfidence">—</div>
+        <div class="kpi-delta neutral" id="mTier">Ready</div>
+      </div>
+    </section>
+
+    <div class="results-grid">
+      <!-- Execution DAG -->
+      <section class="card">
+        <div class="section-title"><span>Dynamic Execution Graph</span></div>
+        <div id="dagContainer" class="dag-flow">
+          <span style="color:var(--muted);font-size:0.86rem;">Click <strong>Route Query</strong> or choose a preset above to generate the execution graph.</span>
+        </div>
+      </section>
+
+      <!-- Output -->
+      <section class="card">
+        <div class="section-title"><span>Model Response</span></div>
+        <div class="answer-box" id="answerBox">Results will appear here.</div>
+      </section>
+
+      <!-- Benchmark Summary -->
+      <section class="card hidden" id="benchmarkCard">
+        <div class="section-title"><span>3-Scenario Benchmark · NeuroRoute vs Fixed 120B</span></div>
+        <div class="bench-banner" id="benchmarkSummary"></div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Scenario</th>
+                <th>Tier</th>
+                <th>Models Used</th>
+                <th>NeuroRoute</th>
+                <th>Fixed 120B</th>
+                <th>Confidence</th>
+              </tr>
+            </thead>
+            <tbody id="benchmarkBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Step Telemetry -->
+      <section class="card">
+        <div class="section-title"><span>Execution Telemetry</span></div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Component</th>
+                <th>Action</th>
+                <th>Latency</th>
+                <th>Tokens</th>
+                <th>Cost</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody id="stepsBody">
+              <tr><td colspan="7" style="color:var(--muted);">No telemetry recorded yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    let selectedBudget = "balanced";
+    let imageBase64 = null;
+    let audioBase64 = null;
+    let audioFilename = null;
+
+    document.querySelectorAll("#budgetGroup button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#budgetGroup button").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedBudget = btn.dataset.budget;
+      });
+    });
+
+    document.getElementById("imageInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      const lbl = document.getElementById("imageLabel");
+      if (!file) {
+        imageBase64 = null;
+        lbl.classList.remove("attached");
+        lbl.querySelector("span").textContent = "+ Image";
+        return;
+      }
+      lbl.classList.add("attached");
+      lbl.querySelector("span").textContent = `Image: ${file.name.slice(0, 14)}`;
+      const reader = new FileReader();
+      reader.onload = () => { imageBase64 = reader.result; };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("audioInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      const lbl = document.getElementById("audioLabel");
+      if (!file) {
+        audioBase64 = null;
+        audioFilename = null;
+        lbl.classList.remove("attached");
+        lbl.querySelector("span").textContent = "+ Audio";
+        return;
+      }
+      audioFilename = file.name;
+      lbl.classList.add("attached");
+      lbl.querySelector("span").textContent = `Audio: ${file.name.slice(0, 14)}`;
+      const reader = new FileReader();
+      reader.onload = () => { audioBase64 = reader.result; };
+      reader.readAsDataURL(file);
+    });
+
+    function setStatusBadge(isLive, customText) {
+      const badge = document.getElementById("modeBadge");
+      const text = document.getElementById("modeText");
+      badge.className = "status-pill " + (isLive ? "live" : "sim");
+      text.textContent = customText;
+    }
+
+    async function loadStatusAndPresets() {
+      const [hRes, pRes] = await Promise.all([fetch("/api/health"), fetch("/api/presets")]);
+      const health = await hRes.json();
+      const presets = await pRes.json();
+
+      if (health.live_groq_configured) {
+        setStatusBadge(true, "Live Groq API Ready");
+      } else {
+        setStatusBadge(false, "Simulated Demo Mode");
+      }
+
+      const container = document.getElementById("presetButtons");
+      container.innerHTML = "";
+      presets.presets.forEach((p) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip";
+        btn.textContent = p.label;
+        btn.onclick = () => {
+          document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+          btn.classList.add("active");
+          document.getElementById("queryInput").value = p.query;
+          document.getElementById("forceEscalation").checked = Boolean(p.force_low_confidence_demo);
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function renderDAG(nodes) {
+      const el = document.getElementById("dagContainer");
+      el.innerHTML = "";
+      nodes.forEach((node, idx) => {
+        const div = document.createElement("div");
+        div.className = "dag-node" + (node.status === "escalated" ? " escalated" : "");
+        div.dataset.type = node.node_type;
+        div.innerHTML = `
+          <div class="dag-type">${node.node_type}</div>
+          <div class="dag-name">${node.label}</div>
+          <div class="dag-meta">${node.latency_ms ? node.latency_ms + " ms · " : ""}${node.details}</div>
+        `;
+        el.appendChild(div);
+        if (idx < nodes.length - 1) {
+          const arrow = document.createElement("div");
+          arrow.className = "dag-arrow";
+          arrow.textContent = "→";
+          el.appendChild(arrow);
+        }
+      });
+    }
+
+    document.getElementById("runBtn").addEventListener("click", async () => {
+      const runBtn = document.getElementById("runBtn");
+      const loading = document.getElementById("loadingText");
+      runBtn.disabled = true;
+      loading.textContent = "Routing via Groq...";
+      try {
+        const payload = {
+          query: document.getElementById("queryInput").value,
+          budget_mode: selectedBudget,
+          image_base64: imageBase64,
+          audio_base64: audioBase64,
+          audio_filename: audioFilename,
+          compare_baseline: document.getElementById("compareBaseline").checked,
+          force_low_confidence_demo: document.getElementById("forceEscalation").checked,
+          groq_api_key_override: document.getElementById("apiKeyInput").value.trim() || null,
+        };
+        const res = await fetch("/api/route", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+
+        setStatusBadge(
+          data.mode === "live_groq",
+          data.mode === "live_groq" ? "Live Groq Execution" : "Simulated Demo Execution"
+        );
+
+        document.getElementById("mLatency").textContent = `${data.metrics.total_latency_ms} ms`;
+        document.getElementById("mTokens").textContent = data.metrics.total_tokens;
+        document.getElementById("mCost").textContent = `$${data.metrics.total_cost_usd.toFixed(6)}`;
+        document.getElementById("mConfidence").textContent = data.confidence.score;
+        document.getElementById("mTier").textContent =
+          data.complexity.selected_tier + (data.metrics.escalated ? " · Escalated" : "");
+
+        if (data.baseline) {
+          document.getElementById("mLatencySave").textContent = `${data.baseline.latency_reduction_pct}% vs 120B`;
+          document.getElementById("mTokensSave").textContent = `${data.baseline.token_reduction_pct}% vs 120B`;
+          document.getElementById("mCostSave").textContent = `${data.baseline.cost_reduction_pct}% vs 120B`;
+        } else {
+          document.getElementById("mLatencySave").textContent = "";
+          document.getElementById("mTokensSave").textContent = "";
+          document.getElementById("mCostSave").textContent = "";
+        }
+
+        document.getElementById("answerBox").textContent =
+          (data.audio_transcript ? `[Whisper Transcript]: ${data.audio_transcript}\n\n` : "") + data.answer;
+
+        renderDAG(data.dag_nodes);
+
+        const tbody = document.getElementById("stepsBody");
+        tbody.innerHTML = "";
+        data.steps.forEach((s) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td class="mono">${s.step_index}</td>
+            <td class="mono">${s.component}</td>
+            <td>${s.action}</td>
+            <td class="mono">${s.latency_ms} ms</td>
+            <td class="mono">${s.input_tokens} / ${s.output_tokens}</td>
+            <td class="mono">$${s.cost_usd.toFixed(6)}</td>
+            <td>${s.summary}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } finally {
+        runBtn.disabled = false;
+        loading.textContent = "";
+      }
+    });
+
+    document.getElementById("benchmarkBtn").addEventListener("click", async () => {
+      const benchBtn = document.getElementById("benchmarkBtn");
+      const loading = document.getElementById("loadingText");
+      benchBtn.disabled = true;
+      loading.textContent = "Running 3-scenario benchmark...";
+      try {
+        const res = await fetch("/api/benchmark", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            budget_mode: selectedBudget,
+            groq_api_key_override: document.getElementById("apiKeyInput").value.trim() || null,
+          }),
+        });
+        const data = await res.json();
+        const card = document.getElementById("benchmarkCard");
+        card.classList.remove("hidden");
+
+        const agg = data.aggregate;
+        document.getElementById("benchmarkSummary").innerHTML = `
+          <span>Latency Saved: ${agg.latency_savings_pct}%</span>
+          <span>Cost Saved: ${agg.cost_savings_pct}%</span>
+          <span>NeuroRoute Total: ${agg.neuroroute_latency_ms} ms ($${agg.neuroroute_cost_usd.toFixed(6)})</span>
+          <span>Fixed 120B Total: ${agg.baseline_latency_ms} ms ($${agg.baseline_cost_usd.toFixed(6)})</span>
+        `;
+
+        const tbody = document.getElementById("benchmarkBody");
+        tbody.innerHTML = "";
+        data.scenarios.forEach((row) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${row.scenario}</td>
+            <td class="mono">${row.tier}</td>
+            <td class="mono">${row.models_used.join(", ")}</td>
+            <td class="mono">${row.neuroroute_latency_ms} ms · ${row.neuroroute_tokens} tok</td>
+            <td class="mono">${row.baseline_latency_ms} ms · ${row.baseline_tokens} tok</td>
+            <td class="mono">${row.confidence}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } finally {
+        benchBtn.disabled = false;
+        loading.textContent = "";
+      }
+    });
+
+    loadStatusAndPresets();
+  </script>
+</body>
+</html>
