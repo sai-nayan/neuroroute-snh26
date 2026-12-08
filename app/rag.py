@@ -86,8 +86,8 @@ class LocalVectorKnowledgeBase:
                 content=(
                     "NeuroRoute implements a 6-stage adaptive inference pipeline: Input -> Complexity Estimator "
                     "-> Model/Tool Graph Generation -> Execution -> Confidence Check -> Escalation/Termination. "
-                    "Easy queries route to Llama 3.1 8B Instant (~120ms); moderate knowledge queries use RAG + "
-                    "Qwen 3 32B (~600ms); high-risk or complex queries use Tools + Llama 3.3 70B + Verifier (~2.5s)."
+                    "Easy queries route to openai/gpt-oss-20b (~660ms); moderate knowledge queries use RAG + "
+                    "qwen/qwen3.8-27b (~748ms); high-risk or complex queries use Tools + openai/gpt-oss-120b + Verifier (~2.8s)."
                 ),
             ),
             KnowledgeDocument(

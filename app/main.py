@@ -42,7 +42,7 @@ DEMO_PRESETS = [
     },
     {
         "id": "high_risk_tool",
-        "label": "High-Risk · Tool + 70B + Verifier",
+        "label": "High-Risk · Tool + 120B + Verifier",
         "query": "Calculate (250 * 149) - 5000 and analyze SQL migration deadlock risks for production compliance.",
         "force_low_confidence_demo": False,
         "expected_tier": "tier_3_multi_verify",
